@@ -13,7 +13,7 @@ export default defineConfig({
   expect: { timeout: 5000 },
   retries: 0,
   use: {
-    headless: !process.env.CI,
+    headless: true,
     viewport: { width: 1280, height: 720 },
     actionTimeout: 5000,
     ignoreHTTPSErrors: true,
