@@ -13,16 +13,21 @@ import { BasePage } from './BasePage';
 // const trailerThumbnailSelector = '.adc-video-wrapper__thumbnail';
 // const trailerIframeSelector = '.adc-video-wrapper iframe';
 
-const signInSelector = 'ion-button[id="sign-in-sign-up-trigger-modal"]';
 const emailFieldSelector = '#ion-input-2';
 const passwordFieldSelector = '#ion-input-3';
-const submitButtonSelector = 'ion-button[type="submit"]:has-text("SIGN IN"):visible';
+const submitButtonSelector = '';
 const errorModalSelector =  "//ion-modal[@aria-label='ERROR']";
 
 export class Login extends BasePage {
   constructor(page: Page) {
     super(page);
   }
+
+  //Dynamic loocators
+ async getSignInButton() {
+    return this.page.getByRole('button', { name: 'Sign In' });
+  }
+
 
   async gotoShow(slug: string, market = 'austin') {
     await this.goto(`https://drafthouse.com/${market}/show/${slug}`);
@@ -35,7 +40,7 @@ export class Login extends BasePage {
     password = process.env.DRAFTHOUSE_PASSWORD || 'Fantastic21',
     timeout = 10000
   ) {
-    const signIn = this.page.locator(signInSelector);
+    const signIn = await this.getSignInButton();
     await signIn.waitFor({ state: 'visible', timeout });
     await signIn.click();
 
@@ -47,7 +52,9 @@ export class Login extends BasePage {
     await passwordField.waitFor({ state: 'visible', timeout });
     await passwordField.fill(password);
 
-    const submitButton = this.page.locator(submitButtonSelector);
+    const submitButton = this.page.getByRole('button', {
+      name: /SIGN IN/i,
+    });
     await submitButton.waitFor({ state: 'visible', timeout });
     await submitButton.click();
   }

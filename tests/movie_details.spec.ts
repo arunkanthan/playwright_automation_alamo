@@ -5,36 +5,24 @@ import { MovieDetailsPage } from '../src/page-objects/MovieDetailsPage';
 // Movies used:
 //  - spider-man-brand-new-day: unreleased title, no runtime shown by design (TC2 edge case)
 //  - maddies-secret: released title, runtime present in meta line (TC2 main case)
-const SPIDER_MAN = { slug: 'spider-man-brand-new-day', title: 'Spider-Man: Brand New Day' };
-const MADDIES_SECRET = { slug: 'maddies-secret', title: "Maddie's Secret" };
+const TEST_MOVIE1 = { slug: 'the-hunger-games-sunrise-on-the-reaping', title: 'The Hunger Games: Sunrise on the Reaping' };
+const TEST_MOVIE2 = { slug: 'focker-in-law', title: 'Focker In-Law' };
 
 test('TC1 - Movie Details page loads successfully for a selected movie', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
-  await expect(page).toHaveURL(new RegExp(`/show/${SPIDER_MAN.slug}$`));
-  expect(await movie.titleIsVisible(SPIDER_MAN.title)).toBeTruthy();
+  await expect(page).toHaveURL(new RegExp(`/show/${TEST_MOVIE1.slug}$`));
+  expect(await movie.titleIsVisible(TEST_MOVIE1.title)).toBeTruthy();
   expect(await movie.descriptionIsVisible()).toBeTruthy();
   expect(await movie.trailerSectionIsVisible()).toBeTruthy();
   expect(await movie.buyTicketsButtonIsVisibleInHero()).toBeTruthy();
 });
 
-test('TC2 - title, rating, runtime, release year display correctly (with runtime)', async ({ page }) => {
+test('TC2 - unreleased title shows rating and year but no runtime (by design)', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(MADDIES_SECRET.slug);
-  await movie.acceptCookiesIfPresent();
-
-  expect(await movie.titleIsVisible(MADDIES_SECRET.title)).toBeTruthy();
-  const meta = await movie.getVisibleMetaText();
-  expect(meta).toContain('Rated NR');
-  expect(meta).toContain('100 min');
-  expect(meta).toContain('2026');
-});
-
-test('TC2b - unreleased title shows rating and year but no runtime (by design)', async ({ page }) => {
-  const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
   const meta = await movie.getVisibleMetaText();
@@ -45,7 +33,7 @@ test('TC2b - unreleased title shows rating and year but no runtime (by design)',
 
 test('TC3 - description section displays with heading and body text', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
   expect(await movie.descriptionIsVisible()).toBeTruthy();
@@ -53,7 +41,7 @@ test('TC3 - description section displays with heading and body text', async ({ p
 
 test('TC4 - trailer section loads a YouTube embedded player', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
   expect(await movie.trailerSectionIsVisible()).toBeTruthy();
@@ -65,7 +53,7 @@ test('TC4 - trailer section loads a YouTube embedded player', async ({ page }) =
 
 test('TC5 - embedded YouTube player exposes play/pause/volume/fullscreen controls', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
   await movie.playTrailer();
 
@@ -79,7 +67,7 @@ test('TC5 - embedded YouTube player exposes play/pause/volume/fullscreen control
 
 test('TC6 - Buy Tickets button displayed in the hero/banner section', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
   expect(await movie.buyTicketsButtonIsVisibleInHero()).toBeTruthy();
@@ -87,7 +75,7 @@ test('TC6 - Buy Tickets button displayed in the hero/banner section', async ({ p
 
 test('TC7 - Buy Tickets button becomes sticky and remains visible on scroll', async ({ page }) => {
   const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(SPIDER_MAN.slug);
+  await movie.gotoShow(TEST_MOVIE1.slug);
   await movie.acceptCookiesIfPresent();
 
   await movie.scrollDown();

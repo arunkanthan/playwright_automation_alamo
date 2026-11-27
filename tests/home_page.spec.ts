@@ -12,10 +12,10 @@ test('Drafthouse homepage loads and shows navigation', async ({ page }) => {
 
 
 test('Able to navigate to market page from home page', async ({ page }) => {
-  const home = new HomePage(page as any);
+  const home = new HomePage(page);
   await home.goto(process.env.DRAFTHOUSE_PROD_URL || 'https://drafthouse.com');
   await home.acceptCookies();
-  await page.waitForTimeout(10000); //wait for reload after accepting cookies
+  await home.closeCineramaDomeIfExists();
   await home.navigateToMarket('Austin');
   await expect(page).toHaveURL(/.*austin.*/);
 });
@@ -24,7 +24,7 @@ test('Able to toggle calendar', async ({ page }) => {
   const home = new HomePage(page as any);
   await home.goto(process.env.DRAFTHOUSE_PROD_URL || 'https://drafthouse.com');
   await home.acceptCookies();
-  await page.waitForTimeout(10000); //wait for reload after accepting cookies
+  await home.closeCineramaDomeIfExists();
   await home.navigateToMarket('Austin');
   await page.waitForTimeout(10000);
   await home.scrollDown(500);

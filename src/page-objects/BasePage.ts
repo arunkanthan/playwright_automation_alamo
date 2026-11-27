@@ -31,10 +31,14 @@ export class BasePage {
    * banner isn't shown (e.g. already dismissed in this browser context).
    */
   async acceptCookiesIfPresent(timeout = 8000) {
-    const accept = this.page.locator(acceptSelector);
+    const accept = this.page.locator(
+      'button#onetrust-accept-btn-handler, button:has-text("Accept all cookies"), button:has-text("Allow All")'
+    ).first();
+
     await accept.waitFor({ state: 'visible', timeout }).catch(() => {});
     if (await accept.isVisible().catch(() => false)) {
       await accept.click();
+      await accept.waitFor({ state: 'hidden', timeout }).catch(() => {});
     }
   }
 

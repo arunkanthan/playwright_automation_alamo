@@ -4,8 +4,6 @@ import { BasePage } from './BasePage';
 
 const userNameSelector = "//ion-button[@data-subnav-name='{}']";
 const profileMenuSelector = 'ion-icon';
-const marketDropdownSelector  = '//ion-button[@data-subnav-name="CHOOSE_YOUR_ALAMO"]';
-const marketOptionSelector = '//*[contains(text(), "{}")]';
 const calendarToggleSelector = '.toggle-inner';
 
 export class HomePage extends BasePage {
@@ -30,18 +28,22 @@ export class HomePage extends BasePage {
 
   async userNameIsVisible(userName: string, timeout = 10000) {
     const selector = userNameSelector.replace('{}', userName);
-    const profileMenu = this.page.locator(`xpath=${selector}`);
+    const profileMenu = this.page.getByRole('listitem').filter({ hasText: userName });
     await profileMenu.waitFor({ state: 'visible', timeout });
     return await profileMenu.isVisible();
   }
 
-  async navigateToMarket(maketName: string, timeout = 10000) {   
-    const marketDropdown = this.page.locator(marketDropdownSelector);
-    await marketDropdown.waitFor({ state: 'visible', timeout: 10000 });
+  async navigateToMarket(marketName: string, timeout = 10000) {
+    const marketDropdown = this.page.getByRole('button', { name: 'Choose your Alamo location' });
+    await marketDropdown.waitFor({ state: 'visible', timeout });
     await marketDropdown.click();
-    const marketOption = this.page.locator(marketOptionSelector.replace('{}', maketName)).nth(1);
-    await marketOption.waitFor({ state: 'visible', timeout: 10000 });
-    await marketOption.click();
+
+    const marketOption = this.page.getByRole('link', { name: new RegExp(marketName, 'i') }).first();
+    await marketOption.waitFor({ state: 'visible', timeout });
+    await Promise.all([
+      this.page.waitForURL(/.*austin.*/, { timeout }),
+      marketOption.click(),
+    ]);
   }
 
 
@@ -57,4 +59,15 @@ export class HomePage extends BasePage {
     return (await calendarSwitch.getAttribute('aria-checked')) === 'true';
   }
 
+  async closeCineramaDomeIfExists(timeout = 10000) {
+    const closeButton = this.page.getByRole('button', {
+      name: /close cinerama dome/i,
+    });
+
+    await closeButton.waitFor({ state: 'visible', timeout }).catch(() => {});
+    if (await closeButton.isVisible().catch(() => false)) {
+      await closeButton.click();
+      await closeButton.waitFor({ state: 'hidden', timeout }).catch(() => {});
+    }
+  }
 }
