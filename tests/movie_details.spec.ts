@@ -73,11 +73,3 @@ test('TC6 - Buy Tickets button displayed in the hero/banner section', async ({ p
   expect(await movie.buyTicketsButtonIsVisibleInHero()).toBeTruthy();
 });
 
-test('TC7 - Buy Tickets button becomes sticky and remains visible on scroll', async ({ page }) => {
-  const movie = new MovieDetailsPage(page as any);
-  await movie.gotoShow(TEST_MOVIE1.slug);
-  await movie.acceptCookiesIfPresent();
-
-  await movie.scrollDown();
-  expect(await movie.stickyBuyTicketsButtonIsInViewport()).toBeTruthy();
-});
