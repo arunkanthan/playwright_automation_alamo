@@ -27,54 +27,30 @@ export class HomePage extends BasePage {
   }
 
   async userNameIsVisible(userName: string, timeout = 10000) {
-    const desktopAccount = this.page.getByRole('button', {
-      name: new RegExp(`${userName} account menu`, 'i'),
-    });
-
-    await desktopAccount.waitFor({ state: 'visible', timeout }).catch(() => {});
-    if (await desktopAccount.isVisible().catch(() => false)) {
-      return true;
-    }
-
-    const mobileSignedIn = this.page.getByText(/Signed in:/i);
-    await mobileSignedIn.waitFor({ state: 'visible', timeout }).catch(() => {});
-    return await mobileSignedIn.isVisible().catch(() => false);
+    const selector = userNameSelector.replace('{}', userName);
+    const profileMenu = this.page.getByRole('listitem').filter({ hasText: userName });
+    await profileMenu.waitFor({ state: 'visible', timeout });
+    return await profileMenu.isVisible();
   }
 
   async navigateToMarket(marketName: string, timeout = 10000) {
-    const desktopDropdown = this.page.getByRole('button', { name: 'Choose your Alamo location' });
+    const marketDropdown = this.page.getByRole('button', { name: 'Choose your Alamo location' });
+    await marketDropdown.waitFor({ state: 'visible', timeout });
+    await marketDropdown.click();
 
-    if (await desktopDropdown.isVisible().catch(() => false)) {
-      await desktopDropdown.click();
-
-      const marketOption = this.page.getByRole('link', { name: new RegExp(marketName, 'i') }).first()
-        .or(this.page.getByRole('button', { name: new RegExp(marketName, 'i') }).first());
-
-      await marketOption.waitFor({ state: 'visible', timeout });
-      await Promise.all([
-        this.page.waitForURL(new RegExp(`.*${marketName.toLowerCase()}.*`, 'i'), { timeout }),
-        marketOption.click(),
-      ]);
-      return;
-    }
-
-    const openMenu = this.page.getByRole('button', { name: 'Open menu' });
-    await openMenu.waitFor({ state: 'visible', timeout });
-    await openMenu.click();
-
-    const marketOption = this.page.getByRole('link', { name: new RegExp(`^${marketName}$`, 'i') });
+    const marketOption = this.page.getByRole('link', { name: new RegExp(marketName, 'i') }).first();
     await marketOption.waitFor({ state: 'visible', timeout });
     await Promise.all([
-      this.page.waitForURL(new RegExp(`.*${marketName.toLowerCase()}.*`, 'i'), { timeout }),
+      this.page.waitForURL(/.*austin.*/, { timeout }),
       marketOption.click(),
     ]);
   }
 
 
   async toggleCalendar() {
-    const calendarSwitch = this.page.getByRole('switch', { name: 'CALENDAR VIEW' });
-    await calendarSwitch.waitFor({ state: 'visible', timeout: 10000 });
-    await calendarSwitch.click({ force: true });
+    const calendarToggle = this.page.locator(calendarToggleSelector).nth(0);
+    await calendarToggle.waitFor({ state: 'visible', timeout: 10000 });
+    await calendarToggle.click();
   }
 
   async isCalendarToggleOn(timeout = 10000) {
