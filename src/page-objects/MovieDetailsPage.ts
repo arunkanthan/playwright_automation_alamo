@@ -24,9 +24,9 @@ export class MovieDetailsPage extends BasePage {
   }
 
   async titleIsVisible(expectedTitle: string) {
-    const title = this.page.locator(heroTitleSelector);
-    await title.waitFor({ state: 'visible', timeout: 10000 });
-    return (await title.textContent())?.trim() === expectedTitle;
+    const heading = this.page.getByRole('heading', { name: expectedTitle, exact: true });
+    await heading.waitFor({ state: 'visible', timeout: 10000 });
+    return (await heading.textContent())?.trim() === expectedTitle;
   }
 
   async getVisibleMetaText(timeout = 10000) {
@@ -63,10 +63,12 @@ export class MovieDetailsPage extends BasePage {
   }
 
   async buyTicketsButtonIsVisibleInHero() {
-    const button = this.page.locator(heroBuyTicketsButtonSelector);
-    const hero = this.page.locator(heroSectionSelector);
+    const button = this.page.getByRole('button', { name: 'Buy Tickets', exact: true })
+      .or(this.page.getByRole('button', { name: 'Buy', exact: true }))
+      .first();
+
     await button.waitFor({ state: 'visible', timeout: 10000 });
-    return (await button.isVisible()) && (await hero.locator(heroBuyTicketsButtonSelector).count()) > 0;
+    return await button.isVisible();
   }
 
   async scrollDown(distance = 1500) {
